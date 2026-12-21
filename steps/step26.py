@@ -2,9 +2,11 @@ import sys
 import importlib
 import numpy as np
 
-# 1. 프로젝트 경로 설정
-PROJECT_PATH = '/root/deep-learning'
-sys.path.insert(0, PROJECT_PATH)
+# 1. 프로젝트 경로 설정 (이 파일 위치 기준 상위 폴더 = 저장소 루트)
+if '__file__' in globals():
+    import os
+    PROJECT_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+    sys.path.insert(0, PROJECT_PATH)
 
 # 2. 기존 DeZero 모듈 캐시 제거
 for name in list(sys.modules.keys()):

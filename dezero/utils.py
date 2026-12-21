@@ -67,13 +67,12 @@ def get_dot_graph(output, verbose=True):
 
 
 def plot_dot_graph(output, verbose=True, to_file='graph.png'):
-    print("plot_dot_graph 실행 시작", flush=True)
-
     # 1. DOT 문자열 생성
     dot_graph = get_dot_graph(output, verbose)
 
     # 2. DOT 파일 저장 경로
-    tmp_dir = '/root/deep-learning/dezero/.dot'
+    # 실행하는 컴퓨터의 홈 폴더 아래 .dezero (윈도우: C:\Users\이름\.dezero)
+    tmp_dir = os.path.join(os.path.expanduser('~'), '.dezero')
     os.makedirs(tmp_dir, exist_ok=True)
 
     graph_path = os.path.join(tmp_dir, 'tmp_graph.dot')
@@ -81,8 +80,6 @@ def plot_dot_graph(output, verbose=True, to_file='graph.png'):
     # 3. DOT 파일 저장
     with open(graph_path, 'w') as f:
         f.write(dot_graph)
-
-    print("DOT 파일 저장:", graph_path, flush=True)
 
     # 4. 이미지 확장자 추출
     extension = os.path.splitext(to_file)[1][1:]
@@ -97,4 +94,10 @@ def plot_dot_graph(output, verbose=True, to_file='graph.png'):
 
     subprocess.run(cmd, check=True)
 
-    print("이미지 생성:", os.path.abspath(to_file), flush=True)
+
+    # 6. 주피터에서 실행 중이면 이미지를 바로 보여주기
+    try:
+        from IPython import display
+        return display.Image(filename=to_file)
+    except ImportError:
+        pass
