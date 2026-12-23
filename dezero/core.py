@@ -1,11 +1,9 @@
 import weakref
 import numpy as np
+import dezero
 import contextlib
 
 
-# =============================================================================
-# Config
-# =============================================================================
 class Config:
     enable_backprop = True
 
@@ -24,9 +22,6 @@ def no_grad():
     return using_config('enable_backprop', False)
 
 
-# =============================================================================
-# Variable / Function
-# =============================================================================
 class Variable:
     __array_priority__ = 200
 
@@ -73,7 +68,7 @@ class Variable:
     def cleargrad(self):
         self.grad = None
 
-    def backward(self, retain_grad=False, create_graph = False):
+    def backward(self, retain_grad=False, create_graph=False):
         if self.grad is None:
             self.grad = Variable(np.ones_like(self.data))
 
@@ -90,7 +85,7 @@ class Variable:
 
         while funcs:
             f = funcs.pop()
-            gys = [output().grad for output in f.outputs]  # output is weakref
+            gys = [output().grad for output in f.outputs]
             with using_config('enable_backprop', create_graph):
                 gxs = f.backward(*gys)
                 if not isinstance(gxs, tuple):
@@ -107,8 +102,18 @@ class Variable:
 
                 if not retain_grad:
                     for y in f.outputs:
-                        y().grad = None  # y is weakref
+                        y().grad = None
 
+    def reshape(self, *shape):
+        if len(shape) == 1 and isinstance(shape[0], (tuple, list)):
+            shape = shape[0]
+        return dezero.functions.reshape(self, shape)
+    def transpose(self):
+        return dezero.functions.transpose(self)
+
+    @property
+    def T(self):
+        return dezero.functions.transpose(self)
 
 def as_variable(obj):
     if isinstance(obj, Variable):
@@ -148,9 +153,6 @@ class Function:
         raise NotImplementedError()
 
 
-# =============================================================================
-# 사칙연산 / 연산자 오버로드
-# =============================================================================
 class Add(Function):
     def forward(self, x0, x1):
         y = x0 + x1
